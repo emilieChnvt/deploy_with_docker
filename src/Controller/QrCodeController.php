@@ -14,8 +14,6 @@ final class QrCodeController extends AbstractController
     public function index(): Response
     {
 
-
-
         $builder = new Builder(
             writer: new PngWriter(),
             data: 'test',
