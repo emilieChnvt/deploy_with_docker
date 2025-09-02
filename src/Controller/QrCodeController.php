@@ -13,6 +13,9 @@ final class QrCodeController extends AbstractController
     #[Route('/home', name: 'app_qr_code_generator')]
     public function index(): Response
     {
+
+
+
         $builder = new Builder(
             writer: new PngWriter(),
             data: 'test',
