@@ -4,7 +4,7 @@ services:
     build:
       context: .
       target: frankenphp_prod
-    image: registry.gitlab.com/lacognata.io/thursday:latest
+    image: registry.gitlab.com/emiliechnvt/deploy:latest
     environment:
       APP_SECRET: ${APP_SECRET}
 
