@@ -5,7 +5,7 @@ variables:
   DOCKER_TLS_CERTDIR: ""
   IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
 
-image: emiliechanavat/deployr-gitlab:latest
+image: php:8.4-cli
 
 before_script:
   - curl -sSk https://getcomposer.org/installer | php -- --disable-tls && mv composer.phar /usr/local/bin/composer
@@ -56,8 +56,8 @@ phpunit:
   image: php:8.4-apache
   stage: UnitTests
   services:
-    -   name: postgres:16-alpine
-        alias: psql
+    - name: postgres:16-alpine
+      alias: psql
   variables:
     POSTGRES_DB: db_test_test
     POSTGRES_USER: testuser
@@ -84,7 +84,7 @@ buildTheDamnThing:
   before_script:
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
-    - docker compose -f compose.prod.yaml pull
+
     - docker compose -f compose.prod.yaml build
     - docker compose -f compose.prod.yaml push
 
