@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Controller;
 
 use Endroid\QrCode\Builder\Builder;
@@ -20,7 +21,6 @@ final class QrCodeController extends AbstractController
             encoding: new Encoding('UTF-8'),
             size: 300,
             margin: 10,
-
         );
 
         $result = $builder->build();
@@ -35,5 +35,3 @@ final class QrCodeController extends AbstractController
         ]);
     }
 }
-
-
