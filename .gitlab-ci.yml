@@ -2,7 +2,13 @@ variables:
   DOCKER_HOST: tcp://docker:2375/
   DOCKER_TLS_CERTDIR: ""
   IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
-
+  
+before_script:
+  - curl -sSk https://getcomposer.org/installer | php -- --disable-tls && mv composer.phar /usr/local/bin/composer
+  - composer install --no-interaction --prefer-dist
+cache:
+  paths:
+    - vendor/
 stages:
   - SecurityChecker
   - CodingStandards
