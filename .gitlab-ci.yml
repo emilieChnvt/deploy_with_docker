@@ -71,8 +71,9 @@ phpunit:
     DATABASE_URL: 'postgresql://testuser:passpass@psql:5432/db_test?serverVersion=16&charset=utf8'
   before_script:
     - apt-get update && apt-get install -y git libzip-dev libpq-dev postgresql-client
+    - curl -sSk https://getcomposer.org/installer | php -- --disable-tls && mv composer.phar /usr/local/bin/composer
     - docker-php-ext-install pgsql pdo pdo_pgsql zip
-    - composer install --no-interaction
+    - composer install
     - php bin/console doctrine:database:drop --force --env=test
     - php bin/console doctrine:database:create --env=test
     - php bin/console doctrine:migrations:migrate --env=test --no-interaction
