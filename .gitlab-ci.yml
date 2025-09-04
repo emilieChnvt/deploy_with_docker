@@ -1,4 +1,5 @@
-# Variables globales
+# VARIABLES GITLAB : $SSH_PRIVATE_KEY $SSH_HOST $SSH_USER $SSH_PORT
+#                    $REMOTE_APP_DIR $REMOTE_COMPOSE_FILE
 variables:
   DOCKER_HOST: tcp://docker:2375/
   DOCKER_TLS_CERTDIR: ""
@@ -6,22 +7,30 @@ variables:
 
 image: php:8.4-cli
 
+before_script:
+  - curl -sSk https://getcomposer.org/installer | php -- --disable-tls && mv composer.phar /usr/local/bin/composer
+  - composer install
+
+cache:
+  paths:
+    - vendor/
+
+
 stages:
   - SecurityChecker
   - CodingStandards
   - UnitTests
-  - Build
-  - Deploy
+  - buildTheDamnThing
+  - deployThisThing
 
-# Security Checker
+
 security-checker:
   image: jakzal/phpqa:php8.4
   stage: SecurityChecker
   script:
-    - local-php-security-checker --path=./composer.lock
+    - local-php-security-checker  --path=./composer.lock
   allow_failure: false
 
-# Coding Standards
 phpcs:
   image: jakzal/phpqa:php8.4
   stage: CodingStandards
@@ -35,7 +44,6 @@ phpstan:
   script:
     - phpstan analyse ./src
   allow_failure: false
-
 
 twig-lint:
   image: jakzal/phpqa:php8.4
