@@ -4,7 +4,7 @@ services:
     build:
       context: .
       target: frankenphp_prod
-    image: registry.gitlab.com/emiliechnvt/deploy:latest
+    image: registry.gitlab.com/emiliechnvt/deploy/test-php:latest
     environment:
       APP_SECRET: ${APP_SECRET}
 
