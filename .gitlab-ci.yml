@@ -7,9 +7,6 @@ variables:
 
 image: php:8.4-cli
 
-before_script:
-  - curl -sSk https://getcomposer.org/installer | php -- --disable-tls && mv composer.phar /usr/local/bin/composer
-  - composer install
 
 cache:
   paths:
