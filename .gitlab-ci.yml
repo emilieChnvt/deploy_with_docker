@@ -1,33 +1,24 @@
-# VARIABLES GITLAB : $SSH_PRIVATE_KEY $SSH_HOST $SSH_USER $SSH_PORT
-#                    $REMOTE_APP_DIR $REMOTE_COMPOSE_FILE
 variables:
   DOCKER_HOST: tcp://docker:2375/
   DOCKER_TLS_CERTDIR: ""
   IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
 
-image: php:8.4-cli
-
-
-cache:
-  paths:
-    - vendor/
-
-
 stages:
   - SecurityChecker
   - CodingStandards
   - UnitTests
-  - buildTheDamnThing
-  - deployThisThing
+  - Build
+  - Deploy
 
-
+# 1. Security Checker
 security-checker:
   image: jakzal/phpqa:php8.4
   stage: SecurityChecker
   script:
-    - local-php-security-checker  --path=./composer.lock
+    - local-php-security-checker --path=./composer.lock
   allow_failure: false
 
+# 2. Coding Standards
 phpcs:
   image: jakzal/phpqa:php8.4
   stage: CodingStandards
@@ -49,6 +40,7 @@ twig-lint:
     - twig-lint lint ./templates
   allow_failure: false
 
+# 3. Unit Tests
 phpunit:
   image: php:8.4-apache
   stage: UnitTests
@@ -73,8 +65,9 @@ phpunit:
     - php bin/phpunit
   allow_failure: false
 
-buildTheDamnThing:
-  stage: buildTheDamnThing
+# 4. Build and push Docker image
+build-and-push:
+  stage: Build
   image: docker:latest
   services:
     - docker:dind
@@ -84,12 +77,12 @@ buildTheDamnThing:
     - docker compose -f compose.prod.yaml build
     - docker compose -f compose.prod.yaml push
 
-deployMe:
-  stage: deployThisThing
+# 5. Deploy
+deploy:
+  stage: Deploy
   image: docker:latest
   services:
     - docker:dind
-
   before_script:
     - apk add --no-cache openssh-client
     - eval "$(ssh-agent -s)"
@@ -100,11 +93,10 @@ deployMe:
     - ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts
     - chmod 600 ~/.ssh/known_hosts
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
-
   script:
     - ssh -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" "
       cd $REMOTE_APP_DIR &&
-      echo "$CI_JOB_TOKEN" | docker login -u "gitlab-ci-token" --password-stdin "$CI_REGISTRY" &&
+      echo \"$CI_JOB_TOKEN\" | docker login -u \"gitlab-ci-token\" --password-stdin \"$CI_REGISTRY\" &&
       docker compose -f $REMOTE_COMPOSE_FILE down &&
       docker compose -f $REMOTE_COMPOSE_FILE pull &&
       docker compose -f $REMOTE_COMPOSE_FILE up -d
