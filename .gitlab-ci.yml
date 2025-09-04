@@ -41,12 +41,15 @@ phpcs:
   allow_failure: false
 
 phpstan:
-  image: jakzal/phpqa:php8.4
+  image: php:8.4-cli   # Utilise l'image PHP standard pour que vendor/ soit accessible
   stage: CodingStandards
+  before_script:
+    - curl -sSk https://getcomposer.org/installer | php -- --disable-tls && mv composer.phar /usr/local/bin/composer
+    - composer install --no-interaction --prefer-dist
   script:
-    # On n'a pas besoin de réinstaller Composer car le cache vendor/ est restauré
-    - phpstan analyse ./src
+    - php vendor/bin/phpstan analyse ./src
   allow_failure: false
+
 
 twig-lint:
   image: jakzal/phpqa:php8.4
