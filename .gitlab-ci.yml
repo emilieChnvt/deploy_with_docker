@@ -31,40 +31,25 @@ security-checker:
 # Coding Standards
 # ================================
 phpcs:
-  image: php:8.4-cli
+  image: $CI_REGISTRY_IMAGE:latest
   stage: CodingStandards
-  before_script:
-    - curl -sS https://getcomposer.org/installer | php -- --disable-tls
-    - mv composer.phar /usr/local/bin/composer
-    - composer install --no-interaction --prefer-dist
   script:
     - phpcs -v --standard=PSR12 --ignore=./src/Kernel.php ./src
 
 phpstan:
-  image: php:8.4-cli
+  image: $CI_REGISTRY_IMAGE:latest
   stage: CodingStandards
-  before_script:
-    - curl -sS https://getcomposer.org/installer | php -- --disable-tls
-    - mv composer.phar /usr/local/bin/composer
-    - composer install --no-interaction --prefer-dist
   script:
     - phpstan analyse ./src
 
 twig-lint:
-  image: php:8.4-cli
+  image: $CI_REGISTRY_IMAGE:latest
   stage: CodingStandards
-  before_script:
-    - curl -sS https://getcomposer.org/installer | php -- --disable-tls
-    - mv composer.phar /usr/local/bin/composer
-    - composer install --no-interaction --prefer-dist
   script:
     - twig-lint lint ./templates
 
-# ================================
-# Unit Tests
-# ================================
 phpunit:
-  image: php:8.4-cli
+  image: $CI_REGISTRY_IMAGE:latest
   stage: UnitTests
   services:
     - name: postgres:16-alpine
@@ -75,17 +60,13 @@ phpunit:
     POSTGRES_PASSWORD: passpass
     DATABASE_URL: 'postgresql://testuser:passpass@psql:5432/db_test?serverVersion=16&charset=utf8'
   before_script:
-    - apt-get update && apt-get install -y git libzip-dev libpq-dev postgresql-client
-    - curl -sS https://getcomposer.org/installer | php -- --disable-tls
-    - mv composer.phar /usr/local/bin/composer
-    - docker-php-ext-install pgsql pdo pdo_pgsql zip
-    - composer install --no-interaction --prefer-dist
     - php bin/console doctrine:database:drop --force --env=test
     - php bin/console doctrine:database:create --env=test
     - php bin/console doctrine:migrations:migrate --env=test --no-interaction
     - php bin/console importmap:install
   script:
     - php bin/phpunit
+
 
 # ================================
 # Build Docker Image
