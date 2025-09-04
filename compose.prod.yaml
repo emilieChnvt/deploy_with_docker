@@ -7,6 +7,6 @@ services:
     image: registry.gitlab.com/emiliechnvt/deploy/test-php:latest
     environment:
       APP_SECRET: ${APP_SECRET}
-
+      
       MERCURE_PUBLISHER_JWT_KEY: ${CADDY_MERCURE_JWT_SECRET}
-
+  

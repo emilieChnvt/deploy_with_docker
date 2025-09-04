@@ -2,7 +2,7 @@
 services:
   php:
     build:
-      context: .
+      context: symfony-docker
       target: frankenphp_dev
     volumes:
       - ./:/app
@@ -22,22 +22,5 @@ services:
       - host.docker.internal:host-gateway
     tty: true
 
-  ###> symfony/mercure-bundle ###
-  ###< symfony/mercure-bundle ###
-
-  ###> doctrine/doctrine-bundle ###
-  database:
-    ports:
-      - "5432"
-  ###< doctrine/doctrine-bundle ###
-
-  ###> symfony/mailer ###
-  mailer:
-    image: axllent/mailpit
-    ports:
-      - "1025"
-      - "8025"
-    environment:
-      MP_SMTP_AUTH_ACCEPT_ANY: 1
-      MP_SMTP_AUTH_ALLOW_INSECURE: 1
-###< symfony/mailer ###
+###> symfony/mercure-bundle ###
+###< symfony/mercure-bundle ###
