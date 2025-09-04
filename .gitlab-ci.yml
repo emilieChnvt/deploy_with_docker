@@ -31,25 +31,25 @@ security-checker:
 # Coding Standards
 # ================================
 phpcs:
-  image: php:8.4-cli
+  image: jakzal/phpqa:php8.4
   stage: CodingStandards
   script:
     - phpcs -v --standard=PSR12 --ignore=./src/Kernel.php ./src
 
 phpstan:
-  image: php:8.4-cli
+  image: jakzal/phpqa:php8.4
   stage: CodingStandards
   script:
     - phpstan analyse ./src
 
 twig-lint:
-  image: php:8.4-cli
+  image: jakzal/phpqa:php8.4
   stage: CodingStandards
   script:
     - twig-lint lint ./templates
 
 phpunit:
-  image: php:8.4-cli
+  image: php:8.4-apache
   stage: UnitTests
   services:
     - name: postgres:16-alpine
