@@ -1,4 +1,6 @@
 parameters:
+    ignoreErrors:
+            - '#Property App\\Entity\\Test::\$id .* is never assigned#'
     level: 6
     paths:
         - bin/
