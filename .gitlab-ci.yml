@@ -31,25 +31,25 @@ security-checker:
 # Coding Standards
 # ================================
 phpcs:
-  image: $CI_REGISTRY_IMAGE:latest
+  image: php:8.4-cli
   stage: CodingStandards
   script:
     - phpcs -v --standard=PSR12 --ignore=./src/Kernel.php ./src
 
 phpstan:
-  image: $CI_REGISTRY_IMAGE:latest
+  image: php:8.4-cli
   stage: CodingStandards
   script:
     - phpstan analyse ./src
 
 twig-lint:
-  image: $CI_REGISTRY_IMAGE:latest
+  image: php:8.4-cli
   stage: CodingStandards
   script:
     - twig-lint lint ./templates
 
 phpunit:
-  image: $CI_REGISTRY_IMAGE:latest
+  image: php:8.4-cli
   stage: UnitTests
   services:
     - name: postgres:16-alpine
