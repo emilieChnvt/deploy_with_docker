@@ -29,9 +29,13 @@ phpcs:
 phpstan:
   image: jakzal/phpqa:php8.4
   stage: CodingStandards
+  before_script:
+    - curl -sS https://getcomposer.org/installer | php -- --disable-tls
+    - mv composer.phar /usr/local/bin/composer
+    - composer install --no-progress --no-interaction
   script:
     - phpstan analyse ./src
-  allow_failure: false
+
 
 twig-lint:
   image: jakzal/phpqa:php8.4
