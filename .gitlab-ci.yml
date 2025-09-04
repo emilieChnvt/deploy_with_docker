@@ -39,10 +39,10 @@ phpcs:
   allow_failure: false
 
 phpstan:
-  image: jakzal/phpqa:php8.4
+  image: php:8.4-cli
   stage: CodingStandards
   script:
-    - phpstan analyse ./src
+    - php vendor/bin/phpstan analyse ./src
   allow_failure: false
 
 twig-lint:
