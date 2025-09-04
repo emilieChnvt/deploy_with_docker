@@ -1,11 +1,10 @@
-# Variables GitLab
+# ================================
+# Variables globales
+# ================================
 variables:
   DOCKER_HOST: tcp://docker:2375/
   DOCKER_TLS_CERTDIR: ""
   IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
-
-# On ne lance plus composer install ici globalement
-# image: php:8.4-cli  # supprimé
 
 cache:
   paths:
@@ -15,8 +14,8 @@ stages:
   - SecurityChecker
   - CodingStandards
   - UnitTests
-  - buildTheDamnThing
-  - deployThisThing
+  - BuildDocker
+  - Deploy
 
 # ================================
 # Security Checker
@@ -32,31 +31,40 @@ security-checker:
 # Coding Standards
 # ================================
 phpcs:
-  image: $CI_REGISTRY_IMAGE:latest
+  image: php:8.4-cli
   stage: CodingStandards
+  before_script:
+    - curl -sS https://getcomposer.org/installer | php -- --disable-tls
+    - mv composer.phar /usr/local/bin/composer
+    - composer install --no-interaction --prefer-dist
   script:
     - phpcs -v --standard=PSR12 --ignore=./src/Kernel.php ./src
-  allow_failure: false
 
 phpstan:
-  image: $CI_REGISTRY_IMAGE:latest
+  image: php:8.4-cli
   stage: CodingStandards
+  before_script:
+    - curl -sS https://getcomposer.org/installer | php -- --disable-tls
+    - mv composer.phar /usr/local/bin/composer
+    - composer install --no-interaction --prefer-dist
   script:
     - phpstan analyse ./src
-  allow_failure: false
 
 twig-lint:
-  image: $CI_REGISTRY_IMAGE:latest
+  image: php:8.4-cli
   stage: CodingStandards
+  before_script:
+    - curl -sS https://getcomposer.org/installer | php -- --disable-tls
+    - mv composer.phar /usr/local/bin/composer
+    - composer install --no-interaction --prefer-dist
   script:
     - twig-lint lint ./templates
-  allow_failure: false
 
 # ================================
 # Unit Tests
 # ================================
 phpunit:
-  image: $CI_REGISTRY_IMAGE:latest
+  image: php:8.4-cli
   stage: UnitTests
   services:
     - name: postgres:16-alpine
@@ -67,19 +75,23 @@ phpunit:
     POSTGRES_PASSWORD: passpass
     DATABASE_URL: 'postgresql://testuser:passpass@psql:5432/db_test?serverVersion=16&charset=utf8'
   before_script:
+    - apt-get update && apt-get install -y git libzip-dev libpq-dev postgresql-client
+    - curl -sS https://getcomposer.org/installer | php -- --disable-tls
+    - mv composer.phar /usr/local/bin/composer
+    - docker-php-ext-install pgsql pdo pdo_pgsql zip
+    - composer install --no-interaction --prefer-dist
     - php bin/console doctrine:database:drop --force --env=test
     - php bin/console doctrine:database:create --env=test
     - php bin/console doctrine:migrations:migrate --env=test --no-interaction
     - php bin/console importmap:install
   script:
     - php bin/phpunit
-  allow_failure: false
 
 # ================================
 # Build Docker Image
 # ================================
-buildTheDamnThing:
-  stage: buildTheDamnThing
+buildDocker:
+  stage: BuildDocker
   image: docker:latest
   services:
     - docker:dind
@@ -92,8 +104,8 @@ buildTheDamnThing:
 # ================================
 # Deploy
 # ================================
-deployMe:
-  stage: deployThisThing
+deploy:
+  stage: Deploy
   image: docker:latest
   services:
     - docker:dind
