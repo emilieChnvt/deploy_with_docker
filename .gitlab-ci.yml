@@ -22,28 +22,28 @@ stages:
 
 
 security-checker:
-  image: registry.gitlab.com/emiliechnvt/deploy/test-php:latest
+  image: jakzal/phpqa:php8.4
   stage: SecurityChecker
   script:
     - local-php-security-checker  --path=./composer.lock
   allow_failure: false
 
 phpcs:
-  image: registry.gitlab.com/emiliechnvt/deploy/test-php:latest
+  image: jakzal/phpqa:php8.4
   stage: CodingStandards
   script:
     - phpcs -v --standard=PSR12 --ignore=./src/Kernel.php ./src
   allow_failure: false
 
 phpstan:
-  image: registry.gitlab.com/emiliechnvt/deploy/test-php:latest
+  image: jakzal/phpqa:php8.4
   stage: CodingStandards
   script:
     - phpstan analyse ./src
   allow_failure: false
 
 twig-lint:
-  image: registry.gitlab.com/emiliechnvt/deploy/test-php:latest
+  image: jakzal/phpqa:php8.4
   stage: CodingStandards
   script:
     - twig-lint lint ./templates
