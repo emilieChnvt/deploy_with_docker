@@ -81,10 +81,8 @@ buildTheDamnThing:
   before_script:
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
-
     - docker compose -f compose.prod.yaml build
     - docker compose -f compose.prod.yaml push
-
 
 deployMe:
   stage: deployThisThing
