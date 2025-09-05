@@ -11,7 +11,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class QrCodeController extends AbstractController
 {
-    #[Route('/home', name: 'app_qr_code_generator')]
+    #[Route('/', name: 'app_qr_code_generator')]
     public function index(): Response
     {
 
